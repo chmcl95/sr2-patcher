@@ -465,7 +465,7 @@ CARREC_BLOB = bytes.fromhex(
     '83840b000050ff1543b1c3a58db3840b0000b801000000c331ed81fd3bb1c3a5'
     '7363e8a2ffffff85c07457b9c0080000e86efdffff3dc008000075468db3303d'
     '0000813e535232437538837e0401753283c64089ef69ff900800008dbc3be067'
-    '000057b920020000f3a55f8d451eb988000000807f0cfe750388470c83c71049'
+    '000057b920020000f3a55f8d451eb988000000807f0cff740388470c83c71049'
     '75f145eb95c331ed81fd3bb1c3a50f8389000000e830ffffff85c0747a568dbb'
     '303d0000b91000000031c0f3ab8dbb303d0000c70753523243c7470401000000'
     'b83ab1c3a5ff74a8788d471050ff1542b1c3a589ee69f6900800008db433d067'
@@ -940,8 +940,12 @@ def records(exe, slots, log):
             continue
         carrec += hashlib.md5(exe.read(exe.at(SPEC, slot, SPEC_SIZE), SPEC_SIZE)).digest()
         index = exe.u32(exe.at(0x4cedc4, slot, 4))
-        for course in range(17):
-            carrec += exe.read(SAVE_DEFAULTS + 0xd10 + course * 0xa00 + index * 0x80, 0x80)
+        for course in range(17):            # perf's default list, its entries the slot's
+            lists = bytearray(exe.read(SAVE_DEFAULTS + 0xd10 + course * 0xa00 + index * 0x80, 0x80))
+            for at in range(12, 0x80, 16):
+                if lists[at] != 0xff:
+                    lists[at] = slot
+            carrec += lists
     blob = (bytes(code) + bytes(lab['stock'] - lab['tail']) + bytes(shadow) + new
             + bytes(lab['carrec'] - lab['filebuf']) + bytes(carrec))
     at = exe.add(blob, chars=patcher.CODE_SECTION | DATA_SECTION)

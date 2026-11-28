@@ -70,7 +70,7 @@ class Run:
         shadow = lab['new'] - lab['stock']
         listed = 0x1580 // 16
         new = struct.pack('<4I', 0, 0, 0xffffffff, 0xff) * listed + struct.pack('<4I', 0, 0, 0, 0xff) * (shadow // 16 - listed)
-        self.carrec0 = bytes(16) + b''.join(entry('DEF%d' % c, 90000 + i, 2) for c in range(17) for i in range(8))
+        self.carrec0 = bytes(16) + b''.join(entry('DEF%d' % c, 90000 + i, 30) for c in range(17) for i in range(8))
         blob = (code + bytes(lab['stock'] - lab['tail']) + bytes(shadow) + new + bytes(lab['carrec'] - lab['filebuf'])
                 + self.carrec0)
         mu = self.mu = Uc(UC_ARCH_X86, UC_MODE_32)
@@ -411,6 +411,12 @@ def main():
     check('the best laps too', after[0xd604:0xd604 + 17 * 16] == merged[0xd604:0xd604 + 17 * 16])
     check('id 30\'s own list from its file', bytes(r2.mu.mem_read(BLOB + r2.lab['carrec'] + 16, 17 * 0x80))
           == bytes(r.mu.mem_read(carrec, 17 * 0x80)))
+    old = bytearray(files['RECORD\\FOCUS2.REC'])
+    old[64 + 5 * 0x80 + 2 * 16 + 12] = 2                # a default of perf's, as files of before have
+    r3 = Run(dict(files, **{'RECORD\\FOCUS2.REC': bytes(old)}), snap)
+    r3.call('load_hook')
+    check("a file's default of perf's comes back as id 30's",
+          r3.mu.mem_read(BLOB + r3.lab['carrec'] + 16 + 5 * 0x80 + 2 * 16 + 12, 1)[0] == 30)
     check('STOCK the written stock', r2.shadow('stock', 0, 16) == snap[:0x100])
 
     print('carrectest: the records screen\'s pages (recpage.asm)')

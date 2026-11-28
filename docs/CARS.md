@@ -968,7 +968,10 @@ new ones'), laid out as the save's `0x000`-`0xcff`, the totals at
 - a car's own list, found by `index * 0x80 + course * 0xa00 + 0xd10`
   at `0x4193f0`, `0x41bacf`, `0x41f51e`, `0x44f2fc` and `0x44f4f6`, is
   a new car's own slot in the annex, starting as its `perf` car's fresh
-  lists (the save's defaults at `0x4be5f0`);
+  lists (the save's defaults at `0x4be5f0`) with each entry's car its
+  own id. A list kept as perf's id (a file written before this) takes
+  the slot's id back as it is read: every entry of a car's own list is
+  that car's, so the records screen shows no perf car among them;
 - save: what the rankings got without the inserts (a ghost file's record,
   put in by `0x41f46a`) goes into its shadow, STOCK is swapped in for the write
   with the ten years' total (`+0xd08`) of its tops, swapped back, and

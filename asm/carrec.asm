@@ -921,9 +921,9 @@ read_cars:
     pop edi
     lea eax, [ebp + FIRST]
     mov ecx, CARLISTS / 16
-.entry:
-    cmp byte [edi + 12], OWN
-    jne .other
+.entry:                             ; every entry the car's: the defaults, perf's in a file of before, too
+    cmp byte [edi + 12], EMPTY
+    je .other
     mov [edi + 12], al
 .other:
     add edi, 16
