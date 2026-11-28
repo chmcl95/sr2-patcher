@@ -204,11 +204,13 @@ LOGO_2P = 0x100b51b4                    # the two-player car select's logos: CLO
 
 RECORD = 'Record.dll'
 RECORD_ICONS = (0x1009fd28, 0x1009fda0) # 58x20, 42x14
-# The rankings after a race or a championship head the page with the car's
-# full name: TITLES[RECORD_INDEX[id]], 0 (TOTAL RANKING) from 29 on. The
-# three sites go to a table of the ids' own, 29 in it.
+# The rankings after a race or a championship, and the time attack's result,
+# head the page with the car's full name: TITLES[RECORD_INDEX[id]], 0 (TOTAL
+# RANKING) from 29 on. The four sites go to a table of the ids' own, 29 in it.
+# The time attack's (0x10008ae9) is also a bound widen takes off, so that an
+# id from 30 without a full name gets perf's.
 RECORD_TITLES, RECORD_INDEX = 0x1009fccc, 0x1010ebec
-TITLE_SITES = (0x100011c0, 0x100017a0, 0x10001ba0)    # cmp r, 0x1d; jge; mov r, [r*4+RECORD_INDEX]
+TITLE_SITES = (0x100011c0, 0x100017a0, 0x10001ba0, 0x10008ae9)    # cmp r, 0x1d; jge +9; mov r, [r*4+RECORD_INDEX]
 REPLAY = 'ReplayGallery.dll'
 REPLAY_ICON, REPLAY_NAME = 0x1009c8e0, 0x1009c958
 # Record and the gallery turn each uv table's pages into texture handles
@@ -1661,9 +1663,10 @@ def apply(game, slots, here, log=print):
         for site in TITLE_SITES:
             code = record.read(site, 12)
             index_at = record.moved[RECORD_INDEX][1] if RECORD_INDEX in record.moved else RECORD_INDEX
-            if code[2] != 0x1d or code[3] != 0x7d or code[5] != 0x8b or struct.unpack_from('<I', code, 8)[0] != index_at:
+            if (code[2] != 0x1d or code[3:5] not in (bytes.fromhex('7d09'), bytes.fromhex('9090')) or code[5] != 0x8b
+                    or struct.unpack_from('<I', code, 8)[0] != index_at):
                 raise ValueError('Record.dll: not the title lookup at 0x%x' % site)
-            record.write(site + 2, bytes([min(IDS, 0x7f)]))     # a signed byte: from 127 on, 0's
+            record.write(site + 2, bytes([min(IDS, 0x7f), 0x7d, 0x09]))   # a signed byte: from 127 on, 0's
             record.put(site + 8, table)
 
     # The demo run under the spec card:CAR\<car>.REP, a copy of the replay

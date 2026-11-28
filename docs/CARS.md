@@ -148,7 +148,7 @@ Title `0x10097418`, Options `0x100b7348`.
 | DLL | Address | What |
 | --- | --- | --- |
 | Record | `0x1009fd28`, `0x1009fda0` | the records' car icons, 58x20 and 42x14 |
-| Record | `0x1010ebec`, `0x1009fccc` | the records' index (the exe's `0x4cedc4`), and by it the rankings' heading, the car's full name (`TOTAL RANKING` at 0); read at `0x100011c5`, `0x100017a5`, `0x10001ba5` for ids under 29, 0 from 29 on |
+| Record | `0x1010ebec`, `0x1009fccc` | the records' index (the exe's `0x4cedc4`), and by it the rankings' heading, the car's full name (`TOTAL RANKING` at 0); read at `0x100011c5`, `0x100017a5`, `0x10001ba5` and, for the time attack's result, `0x10008aee`, for ids under 29, 0 from 29 on |
 | ReplayGallery | `0x1009c8e0`, `0x1009c958` | icons, display names |
 | Champagn | `0x1001c110`, `0x100a2398` | the same map as `0x49585c`; the podium's people, a name a car (`KERO` for 2 and 29, `EVO5` for 18, `205` for 26), read at `0x100031a9` into `CHAMPAGN\M<name>0.TXR` (driver), `M<name>1.TXR` and, with the female co-driver's voice, `F<name>1.TXR` |
 | Champagn | `0x1001c254`, `0x10005808` | where the podium's two sit, and the car's run there (*The podium*) |
@@ -674,7 +674,7 @@ on*):
 | `sound`, `tacho`, `hud_icon`, `gearbox` | the engine wav set, the rev counter (a car's, perf's unless given, or a new kind: *The rev counter*), the race HUD's car icon (another car's; only given), the four gearboxes |
 | `spec_card` | the car select's six lines of figures, new strings in MSelect's annex over the slot's own (from 30 on perf's): ESCORT's (id 2) are KEROLLA's joke figures, so a DC Escort from 30 on needs DC JP's |
 | `name` | a new string in the exe's and ReplayGallery's annex, for the race HUD, the ending, the network screens and the gallery's list of saved replays; the results and records name cars in pictures |
-| `full_name` | a new string in Record's annex, the heading of the rankings after a race or championship: the three lookups go to a table by id (29 in it), the stock ids keeping their records' names |
+| `full_name` | a new string in Record's annex, the heading of the rankings after a race or championship and of the time attack's result: the four lookups go to a table by id (29 in it), the stock ids keeping their records' names |
 | `photo`, `logo` | a page added to `MS_CAR.TXR` (two photos) or `M_CNAME.TXR` (four logos), a new sprite in MSelect's annex |
 | `icon`, `icon_small` | pages added at the same index to `Record.txr` and the three `Rank*.txr` (padded with blank pages to 15 first) and to the four `RG_*.txr`, ten cars a page; new sprites in Record and ReplayGallery |
 | `record_name` | ids from 30 on: the records screen's car choice, 126x21, on the icons' pages; DUMMY when not given (*The records screen's pages of ids from 30 on*) |
@@ -882,7 +882,8 @@ moved table:
 | File | Site | What it did past 29 | Now |
 | --- | --- | --- | --- |
 | exe | `0x4193cc`, `0x41ba65`, `0x41f4fb`, `0x44f2dc`, `0x44f4c4` | the records' index read as 0 | the jumps gone: the table has every id |
-| Record | `0x100058c0`, `0x100058fe`, `0x10008ae9` | the same, on Record's copy of the index (`0x1010ebec`, moved too) | the same |
+| Record | `0x100058c0`, `0x100058fe` | the same, on Record's copy of the index (`0x1010ebec`, moved too) | the same |
+| Record | `0x10008ae9` | the time attack result's heading, the title by the index, as `TOTAL RANKING` | the jump gone (perf's title, from the moved index); with a `full_name` in the slot file, as the next row |
 | Record | `0x100011c0`, `0x100017a0`, `0x10001ba0` | the rankings' heading as `TOTAL RANKING` | the bound 127 (a signed byte), the index or carslot's title table |
 | Champagn | `0x1000545d` | the podium's run: `ja` to a default that takes the run from the stack, a crash going into the doughnut turn | the bound 127 |
 
